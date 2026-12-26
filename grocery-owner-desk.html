@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Grocery Desk – Owner Orders, Credit and Payments</title>
+<meta name="claude:search" content="A private owner-only desk for a grocery store. The owner unlocks it with a PIN, then records home-delivery and pickup orders with item lists, advances and credit balances, shows a payment QR, and sees orders move to Complete once delivered and paid. Looks like a clean ledger. Similar to a kirana shop order and udhaar book.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<style>
+:root{--bg:#eef2ee;--card:#fff;--ink:#17261c;--mute:#5a6b5f;--line:#d2dcd4;--acc:#1b6e3c;--accfg:#fff;--warn:#a4410f;--ok:#1b6e3c;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1712;--card:#18241c;--ink:#e8f0ea;--mute:#93a69a;--line:#2b3c31;--acc:#5fd08a;--accfg:#06240f;--warn:#f0a070;--ok:#5fd08a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1712;--card:#18241c;--ink:#e8f0ea;--mute:#93a69a;--line:#2b3c31;--acc:#5fd08a;--accfg:#06240f;--warn:#f0a070;--ok:#5fd08a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif}
+h1,h2{font-family:"Fraunces",Georgia,serif;margin:0;font-weight:600}
+h2{font-size:20px;margin-bottom:12px}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-top:16px}
+label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 10px}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+button{font:inherit;cursor:pointer;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px}
+button.p,a.btn.p{background:var(--acc);color:var(--accfg);border-color:var(--acc);font-weight:600}
+button.d{color:var(--warn)}
+a.btn{font:inherit;text-decoration:none;border-radius:6px;border:1px solid var(--line);color:var(--ink);padding:8px 14px;display:inline-block}
+.hide{display:none!important}
+#lock{min-height:80vh;display:grid;place-items:center}
+#lock .card{width:100%;max-width:360px;margin:0}
+#lock h1{font-size:30px;margin-bottom:6px}
+.msg{color:var(--warn);min-height:22px;font-size:14px;margin:8px 0}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.bar h1{font-size:28px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.stat b{display:block;font-size:22px;font-family:"Fraunces",Georgia,serif}
+.stat span{color:var(--mute);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.items{margin:12px 0 0;display:grid;gap:6px}
+.it{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:4px 0}
+.ia{display:grid;grid-template-columns:2fr 1fr auto;gap:8px;align-items:end;margin-top:10px}
+@media(max-width:560px){.ia{grid-template-columns:1fr 1fr}.ia div:first-child{grid-column:1/3}}
+.list{margin-top:16px;display:grid;gap:10px}
+.bk{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:14px;display:grid;gap:8px}
+.bk.paid{border-left-color:var(--ok)}
+.bk .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.bk .nm{font-weight:600;font-size:18px}
+small{color:var(--mute)}
+.tag{font-size:13px;padding:2px 8px;border-radius:99px;border:1px solid var(--line)}
+.bar2{height:6px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar2 i{display:block;height:100%;background:var(--acc)}
+.pay{width:110px}
+.tabs{display:flex;gap:6px;margin:16px 0 0;flex-wrap:wrap}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.empty{color:var(--mute);padding:24px;text-align:center}
+.qr{text-align:center;padding:10px;border:1px dashed var(--line);border-radius:8px}
+.qr img,.qr canvas{background:#fff;padding:8px;border-radius:6px;max-width:220px}
+.qr p{margin:6px 0 0;font-size:14px;color:var(--mute)}
+.cr{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.ia3{grid-template-columns:2fr 1fr auto}
+.cat{display:grid;grid-template-columns:2fr 1fr 1fr auto auto;gap:8px;align-items:center;margin-top:8px}
+@media(max-width:560px){.ia3{grid-template-columns:1fr 1fr}.ia3 div:first-child{grid-column:1/3}.cat{grid-template-columns:1fr 1fr}.cat input:first-child{grid-column:1/3}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+<div class="wrap">
+
+<section id="lock" class="hide">
+  <div class="card">
+    <h1 id="lt">Grocery desk</h1>
+    <p id="ls" style="color:var(--mute);margin:0 0 14px"></p>
+    <label for="pin">Owner PIN</label>
+    <input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="At least 4 digits">
+    <div id="pin2w" class="hide" style="margin-top:10px"><label for="pin2">Repeat PIN</label><input id="pin2" type="password" inputmode="numeric" autocomplete="off"></div>
+    <div class="msg" id="lm" role="alert"></div>
+    <button class="p" id="lb" style="width:100%"></button>
+  </div>
+</section>
+
+<main id="app" class="hide">
+  <div class="bar"><h1>Grocery desk</h1><div class="row"><button id="chg">Change PIN</button><button id="out">Lock</button></div></div>
+  <div class="stats">
+    <div class="stat"><b id="s1">0</b><span>Open orders</span></div>
+    <div class="stat"><b id="s2">0</b><span>To pack</span></div>
+    <div class="stat"><b id="s3">₹0</b><span>Collected today</span></div>
+    <div class="stat"><b id="s4">₹0</b><span>Money to collect</span></div>
+  </div>
+
+  <div class="card">
+    <h2>Item list and prices</h2>
+    <small>Items start with the market price: the all-India average retail rate on 7 December 2026 from the Department of Consumer Affairs. Your local rates can differ, so edit the market column or your price whenever your suppliers change. This page can’t fetch live prices by itself. Orders use the price in your list, and old orders keep the price they were made with.</small>
+    <div class="ia ia3">
+      <div><label for="cn">Item name (with size)</label><input id="cn" placeholder="Basmati rice 1 kg" autocomplete="off"></div>
+      <div><label for="cp">Price (₹)</label><input id="cp" type="number" min="0" step="any" inputmode="decimal"></div>
+      <button class="p" id="cadd">Add to list</button>
+    </div>
+    <div class="msg" id="cm" role="alert"></div>
+    <div class="row" style="margin-bottom:6px">
+      <label for="pct" style="margin:0">Market change (%)</label>
+      <input id="pct" type="number" step="any" inputmode="decimal" placeholder="5 or -3" style="width:110px">
+      <button id="pup">Apply to all prices</button>
+      <button id="seed">Load market prices</button>
+    </div>
+    <div class="row" style="margin-bottom:6px"><label for="mg" style="margin:0">Your margin over market (%)</label><input id="mg" type="number" step="any" inputmode="decimal" value="0" style="width:90px"><button class="p" id="applyMg">Set my prices from market</button></div>
+    <small id="upd"></small>
+    <div id="cat"></div>
+  </div>
+
+  <div class="card">
+    <h2>New order</h2>
+    <div class="grid">
+      <div><label for="n">Customer name</label><input id="n"></div>
+      <div><label for="ph">Phone</label><input id="ph" inputmode="tel"></div>
+      <div><label for="ty">Pickup or delivery</label><select id="ty"><option>Delivery</option><option>Pickup</option></select></div>
+      <div><label for="ad">Address or flat number</label><input id="ad"></div>
+      <div><label for="dt">Needed on</label><input id="dt" type="date"></div>
+    </div>
+    <div class="ia">
+      <div><label for="in">Item from your list</label><select id="in"></select></div>
+      <div><label for="iq">Quantity</label><input id="iq" type="number" min="0" step="any" inputmode="decimal"></div>
+      
+      <button id="ai">Add item</button>
+    </div>
+    <div class="items" id="dl"></div>
+    <div class="grid" style="margin-top:12px">
+      <div><label for="dc">Delivery charge (₹)</label><input id="dc" type="number" min="0" inputmode="decimal"></div>
+      <div><label for="av">Advance received (₹)</label><input id="av" type="number" min="0" inputmode="decimal"></div>
+    </div>
+    <div class="msg" id="fm" role="alert"></div>
+    <div class="row"><button class="p" id="add">Save order</button><b id="tt"></b></div>
+  </div>
+
+  <div class="card">
+    <h2>Payment QR</h2>
+    <div class="grid">
+      <div><label for="upi">Your UPI ID</label><input id="upi" placeholder="name@bank" autocomplete="off"></div>
+      <div><label for="payee">Shop name shown to customer</label><input id="payee"></div>
+      <div><label for="qrfile">Or upload your own QR image</label><input id="qrfile" type="file" accept="image/*"></div>
+    </div>
+    <div class="msg" id="sm" role="alert"></div>
+    <div class="row"><button class="p" id="saveUpi">Save payment details</button><button id="clrQr">Remove uploaded QR</button></div>
+    <div class="qr hide" id="ownerQr" style="margin-top:12px"></div>
+  </div>
+
+  <div class="card"><h2>Customers who owe money</h2><div id="cr"></div></div>
+
+<div class="card"><h2>Delivery man</h2><div class="grid"><div><label for="dn">Name</label><input id="dn"></div><div><label for="dp">WhatsApp number</label><input id="dp" inputmode="tel" placeholder="10-digit number"></div></div><div class="msg" id="dm" role="alert"></div><div class="row"><button class="p" id="dsave">Save delivery man</button><button id="dall">Send all pending deliveries on WhatsApp</button></div></div>
+
+  <div class="tabs" role="group" aria-label="Filter">
+    <button data-f="open" aria-pressed="true">Open</button>
+    <button data-f="pack" aria-pressed="false">To pack</button>
+    <button data-f="due" aria-pressed="false">Payment due</button>
+    <button data-f="done" aria-pressed="false">Complete</button>
+  </div>
+  <div class="list" id="list"></div>
+</main>
+</div>
+
+<script>
+var fails=0,K="grocerydesk:v1",db={pin:null,orders:[],catalog:[],upi:"",payee:"",qrimg:""},filter="open",tries=0,lockedUntil=0,idle,draft=[],setup=false,armed={};
+var $=function(i){return document.getElementById(i)};
+function load(){try{var r=localStorage.getItem(K);if(r){var o=JSON.parse(r);if(o&&o.orders){db=o;if(typeof db.qrimg!=="string"||!/^data:image\/(png|jpeg|gif|webp);base64,[A-Za-z0-9+\/=]+$/.test(db.qrimg))db.qrimg=""}}}catch(e){}try{var L=JSON.parse(localStorage.getItem("grocerydesk:lock")||"{}");lockedUntil=+L.u||0;fails=+L.f||0}catch(e){}}
+function save(){try{localStorage.setItem(K,JSON.stringify(db))}catch(e){$("fm").textContent="Could not save in this browser. Check that storage is allowed."}}
+async function hash(s){try{var b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("grocerydesk|"+s));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")}catch(e){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return "f"+h}}
+function money(n){return "₹"+(Math.round(n*100)/100).toLocaleString("en-IN")}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function today(){return new Date().toISOString().slice(0,10)}
+
+function showLock(){
+  $("app").classList.add("hide");$("lock").classList.remove("hide");
+  setup=!db.pin;$("pin").value="";$("pin2").value="";$("lm").textContent="";
+  $("pin2w").classList.toggle("hide",!setup);
+  $("lt").textContent=setup?"Set your owner PIN":"Grocery desk";
+  $("ls").textContent=setup?"Only someone with this PIN can open your orders, credit and payments.":"Enter your PIN to open the desk.";
+  $("lb").textContent=setup?"Create PIN":"Unlock";$("pin").focus();
+}
+function showApp(){$("lock").classList.add("hide");$("app").classList.remove("hide");$("upi").value=db.upi||"";$("payee").value=db.payee||"";$("dn").value=db.dman||"";$("dp").value=db.dphone||"";db.catalog=db.catalog||[];if(!db.catalog.length&&!db.seeded){addStarter();db.seeded=true;save()}db.orders.forEach(finish);render();drawCat();ownerQR();bump()}
+function bump(){clearTimeout(idle);idle=setTimeout(showLock,5*60*1000)}
+$("lb").onclick=async function(){
+  var p=$("pin").value.trim();
+  if(setup){
+    if(!/^\d{4,12}$/.test(p)){$("lm").textContent="Use 4 to 12 digits.";return}
+    if(p!==$("pin2").value.trim()){$("lm").textContent="The two PINs don’t match.";return}
+    db.pin=await hash(p);save();showApp();return;
+  }
+  if(Date.now()<lockedUntil){$("lm").textContent="Too many tries. Wait "+Math.ceil((lockedUntil-Date.now())/1000)+" seconds.";return}
+  if(await hash(p)===db.pin){tries=0;fails=0;try{localStorage.removeItem("grocerydesk:lock")}catch(e){}showApp()}
+  else{tries++;$("lm").textContent="Wrong PIN.";if(tries>=5){fails++;lockedUntil=Date.now()+60000*Math.pow(2,Math.min(fails-1,6));tries=0;try{localStorage.setItem("grocerydesk:lock",JSON.stringify({u:lockedUntil,f:fails}))}catch(e){}$("lm").textContent="Too many tries. Locked for "+Math.ceil((lockedUntil-Date.now())/60000)+" minute(s)."}}
+};
+$("pin").onkeydown=$("pin2").onkeydown=function(e){if(e.key==="Enter")$("lb").click()};
+$("out").onclick=showLock;
+function twice(b,txt){if(b.dataset.arm==="1"){b.dataset.arm="0";return true}b.dataset.arm="1";var o=b.textContent;b.textContent=txt;setTimeout(function(){b.dataset.arm="0";b.textContent=o},3000);return false}
+$("chg").onclick=function(){if(twice($("chg"),"Tap again to reset PIN")){db.pin=null;save();showLock()}};
+
+function paid(b){return b.pays.reduce(function(a,p){return a+p.amt},0)}
+function owed(b){return Math.max(b.total-paid(b),0)}
+function finish(b){if(b.total>0&&paid(b)>=b.total&&b.status==="Delivered")b.closed=true}
+
+function drawDraft(){
+  var s=draft.reduce(function(a,i){return a+i.q*i.p},0)+(parseFloat($("dc").value)||0);
+  $("dl").innerHTML=draft.map(function(i,x){return '<div class="it"><span>'+esc(i.n)+' × '+i.q+' @ '+money(i.p)+'</span><span>'+money(i.q*i.p)+' <button class="d" data-x="'+x+'" aria-label="Remove item">Remove</button></span></div>'}).join("");
+  $("tt").textContent=draft.length?"Total "+money(s):"";
+}
+$("ai").onclick=function(){
+  var c=db.catalog.find(function(x){return String(x.id)===$("in").value}),q=parseFloat($("iq").value);
+  if(!c||!(q>0)){$("fm").textContent="Choose an item from your list and enter the quantity.";return}
+  draft.push({n:c.n,q:q,p:c.p});$("iq").value="";$("fm").textContent="";drawDraft();$("in").focus();
+};
+$("dl").onclick=function(e){if(e.target.dataset.x!==undefined){draft.splice(+e.target.dataset.x,1);drawDraft()}};
+$("dc").oninput=drawDraft;
+$("add").onclick=function(){
+  var n=$("n").value.trim(),dc=parseFloat($("dc").value)||0,av=parseFloat($("av").value)||0;
+  if(!n){$("fm").textContent="Enter the customer’s name.";return}
+  if(!draft.length){$("fm").textContent="Add at least one item.";return}
+  var total=draft.reduce(function(a,i){return a+i.q*i.p},0)+dc;
+  if(av>total){$("fm").textContent="The advance can’t be more than the total.";return}
+  var o={id:Date.now(),name:n,phone:$("ph").value.trim(),type:$("ty").value,addr:$("ad").value.trim(),date:$("dt").value,items:draft.slice(),del:dc,total:total,status:"New",closed:false,pays:[]};
+  if(av>0)o.pays.push({amt:av,on:today()});
+  db.orders.unshift(o);save();draft=[];["n","ph","ad","dt","dc","av"].forEach(function(i){$(i).value=""});$("fm").textContent="";drawDraft();render();bump();
+};
+document.querySelectorAll(".tabs button").forEach(function(b){b.onclick=function(){filter=b.dataset.f;document.querySelectorAll(".tabs button").forEach(function(x){x.setAttribute("aria-pressed",x===b)});render()}});
+
+function render(){
+  var open=0,pack=0,td=0,due=0,cr={};
+  db.orders.forEach(function(b){
+    b.pays.forEach(function(p){if(p.on===today())td+=p.amt});
+    if(!b.closed){open++;if(b.status==="New")pack++;var o=owed(b);due+=o;if(o>0){var k=b.phone||b.name;cr[k]=cr[k]||{n:b.name,ph:b.phone,a:0};cr[k].a+=o}}
+  });
+  $("s1").textContent=open;$("s2").textContent=pack;$("s3").textContent=money(td);$("s4").textContent=money(due);
+  var ks=Object.keys(cr).sort(function(a,b){return cr[b].a-cr[a].a});
+  $("cr").innerHTML=ks.length?ks.map(function(k){return '<div class="cr"><span>'+esc(cr[k].n)+(cr[k].ph?' <small>'+esc(cr[k].ph)+'</small>':'')+'</span><b>'+money(cr[k].a)+'</b></div>'}).join(""):'<div class="empty">Nobody owes you money right now.</div>';
+  var L=db.orders.filter(function(b){return (filter==="open"&&!b.closed)||(filter==="pack"&&!b.closed&&b.status==="New")||(filter==="due"&&!b.closed&&owed(b)>0)||(filter==="done"&&b.closed)});
+  $("list").innerHTML=L.length?L.map(card).join(""):'<div class="empty">No orders here yet.</div>';
+}
+function wa(b){
+  var d=(b.phone||"").replace(/\D/g,"");if(d.length===10)d="91"+d;if(!d)return "";
+  var t="Hello "+b.name+", your order:\n"+b.items.map(function(i){return i.n+" × "+i.q+" = "+money(i.q*i.p)}).join("\n")+(b.del?"\nDelivery: "+money(b.del):"")+"\nTotal: "+money(b.total)+"\nPaid: "+money(paid(b))+"\nBalance: "+money(owed(b))+(db.upi&&owed(b)>0?"\nPay to UPI ID: "+db.upi:"")+"\nThank you!";
+  return "https://wa.me/"+d+"?text="+encodeURIComponent(t);
+}
+function card(b){
+  var p=paid(b),pct=b.total?Math.min(100,p/b.total*100):0,o=owed(b);
+  var next=b.status==="New"?"Mark packed":b.status==="Packed"?"Mark delivered":"";
+  var tag=b.closed?"Complete":b.status+(o>0?" · "+money(o)+" due":" · Paid");
+  var w=wa(b);
+  return '<div class="bk '+(o===0?"paid":"")+'" data-id="'+b.id+'"><div class="top"><div><div class="nm">'+esc(b.name)+'</div><small>'+esc([b.type,b.addr,b.date,b.phone].filter(Boolean).join(" · "))+'</small></div><span class="tag">'+esc(tag)+'</span></div>'
+  +'<small>'+b.items.map(function(i){return esc(i.n)+" × "+i.q}).join(", ")+'</small>'
+  +'<div class="bar2"><i style="width:'+pct+'%"></i></div>'
+  +'<small>Total '+money(b.total)+' · Paid '+money(p)+' · Balance '+money(o)+'</small>'
+  +'<div class="qr hide"></div><div class="row">'
+  +(b.closed?'<button data-a="open">Reopen</button>':'<input class="pay" type="number" min="0" placeholder="Amount ₹" aria-label="Payment amount"><button class="p" data-a="pay">Record payment</button>'+(o>0?'<button data-a="qr">Show payment QR</button><button class="p" data-a="shareqr">Send QR to customer</button>':'')+(next?'<button data-a="next">'+next+'</button>':''))
+  +(w?'<a class="btn" href="'+w+'" target="_blank" rel="noopener">Send bill on WhatsApp</a>':'')+(b.type==="Delivery"&&!b.closed?'<a class="btn p" href="'+dlink(dtext(b))+'" target="_blank" rel="noopener">Send to delivery man</a>':'')
+  +'<button class="d" data-a="del">Delete</button></div></div>';
+}
+$("list").onclick=function(e){
+  var a=e.target.dataset.a;if(!a)return;
+  var el=e.target.closest(".bk"),id=+el.dataset.id,b=db.orders.find(function(x){return x.id===id});
+  if(a==="pay"){var v=parseFloat(el.querySelector(".pay").value);if(!(v>0))return;b.pays.push({amt:v,on:today()});finish(b)}
+  else if(a==="next"){b.status=b.status==="New"?"Packed":"Delivered";finish(b)}
+  else if(a==="shareqr"){shareQR(b,el.querySelector(".qr"));return}
+  else if(a==="qr"){var box=el.querySelector(".qr");if(!box.classList.contains("hide")){box.classList.add("hide");return}showQR(box,b);return}
+  else if(a==="open"){b.closed=false;if(b.status==="Delivered"&&owed(b)===0)b.status="Packed"}
+  else if(a==="del"){if(!twice(e.target,"Tap again to delete"))return;db.orders=db.orders.filter(function(x){return x.id!==id})}
+  save();render();bump();
+};
+
+function makeQR(box,text,note){box.innerHTML="";box.classList.remove("hide");var d=document.createElement("div");box.appendChild(d);try{new QRCode(d,{text:text,width:200,height:200})}catch(e){box.textContent="The QR could not be drawn. Check your connection and reload.";return}var p=document.createElement("p");p.textContent=note;box.appendChild(p)}
+function upiLink(amt,tn){var u="upi://pay?pa="+encodeURIComponent(db.upi)+"&pn="+encodeURIComponent(db.payee||"Shop")+"&cu=INR";if(amt>0)u+="&am="+(Math.round(amt*100)/100);if(tn)u+="&tn="+encodeURIComponent(tn);return u}
+function showQR(box,b){var amt=owed(b);if(db.upi)makeQR(box,upiLink(amt,"Order "+b.name),"Scan to pay "+money(amt)+" to "+(db.payee||db.upi));else if(db.qrimg){box.classList.remove("hide");box.innerHTML="";var im=new Image();im.src=db.qrimg;im.alt="Shop payment QR";box.appendChild(im);var p=document.createElement("p");p.textContent="Ask the customer to pay "+money(amt)+" using this QR.";box.appendChild(p)}else{box.classList.remove("hide");box.textContent="Add your UPI ID or upload your QR in Payment QR first."}}
+function ownerQR(){var box=$("ownerQr");if(db.upi)makeQR(box,upiLink(0,""),"Your shop QR. Customers enter the amount themselves.");else if(db.qrimg){box.classList.remove("hide");box.innerHTML="";var im=new Image();im.src=db.qrimg;im.alt="Your shop payment QR";box.appendChild(im);var p=document.createElement("p");p.textContent="Your uploaded payment QR.";box.appendChild(p)}else box.classList.add("hide")}
+$("saveUpi").onclick=function(){var u=$("upi").value.trim();if(u&&!/^[\w.\-]{2,}@[\w]{2,}$/.test(u)){$("sm").textContent="Enter a valid UPI ID such as name@bank.";return}db.upi=u;db.payee=$("payee").value.trim();save();$("sm").textContent="";ownerQR();bump()};
+$("qrfile").onchange=function(){var f=this.files[0];if(!f)return;if(f.size>800000){$("sm").textContent="Image is too large. Use one under 800 KB.";return}var r=new FileReader();r.onload=function(){db.qrimg=r.result;save();$("sm").textContent="";ownerQR()};r.readAsDataURL(f)};
+$("clrQr").onclick=function(){db.qrimg="";save();$("qrfile").value="";ownerQR()};
+
+["click","keydown","touchstart"].forEach(function(t){document.addEventListener(t,function(){if(!$("app").classList.contains("hide"))bump()},{passive:true})});
+document.addEventListener("visibilitychange",function(){if(document.hidden&&!$("app").classList.contains("hide"))showLock()});
+function fillList(){var s=$("in"),cur=s.value;s.innerHTML=db.catalog.length?'<option value="">Choose an item</option>'+db.catalog.map(function(i){return '<option value="'+i.id+'">'+esc(i.n)+' – '+money(i.p)+'</option>'}).join(""):'<option value="">Add items to your list first</option>';s.value=cur}
+var STARTER=[["Sona Masuri rice 1 kg",62],["Basmati rice 1 kg",110],["Wheat atta 1 kg",45],["Sugar 1 kg",48],["Toor dal 1 kg",125],["Chana dal 1 kg",90],["Moong dal 1 kg",115],["Urad dal 1 kg",120],["Sunflower oil 1 L",180],["Salt 1 kg",28],["Jaggery 1 kg",60],["Tea powder 250 g",110],["Onion 1 kg",35],["Potato 1 kg",35],["Tomato 1 kg",30]];
+function addStarter(){var n=0;STARTER.forEach(function(s,i){if(!db.catalog.some(function(c){return c.n.toLowerCase()===s[0].toLowerCase()})){db.catalog.push({id:Date.now()+i,n:s[0],p:s[1]});n++}});db.catalog.sort(function(a,b){return a.n.localeCompare(b.n)});if(n)db.pricesOn=today();return n}
+$("seed").onclick=function(){var n=addStarter();save();drawCat();$("cm").textContent=n?"Added "+n+" starter items. Check each price against your local market.":"All starter items are already in your list.";bump()};
+$("pup").onclick=function(){var v=parseFloat($("pct").value);if(!v||v<=-90||v>200){$("cm").textContent="Enter a percentage such as 5 to raise prices or -3 to lower them.";return}db.catalog.forEach(function(c){c.p=Math.max(0,Math.round(c.p*(1+v/100)))});db.pricesOn=today();save();$("pct").value="";drawCat();$("cm").textContent="All prices changed by "+v+"%. Orders already saved keep their old price.";bump()};
+function drawCat(){fillList();$("upd").textContent=db.pricesOn?"Prices last changed on "+new Date(db.pricesOn).toLocaleDateString("en-IN")+".":"";$("cat").innerHTML=db.catalog.length?db.catalog.map(function(i){return '<div class="cat" data-id="'+i.id+'"><input class="cn" value="'+esc(i.n)+'" aria-label="Item name"><input class="cp" type="number" min="0" step="any" value="'+i.p+'" aria-label="Price in rupees"><button data-c="use">Use in order</button><button class="d" data-c="rm">Remove</button></div>'}).join(""):'<div class="empty">No items yet. Add your items and prices above.</div>'}
+$("cadd").onclick=function(){var n=$("cn").value.trim(),p=parseFloat($("cp").value);if(!n||!(p>=0)){$("cm").textContent="Enter the item name and price.";return}if(db.catalog.some(function(i){return i.n.toLowerCase()===n.toLowerCase()})){$("cm").textContent="That item is already in your list. Change its price below.";return}db.catalog.push({id:Date.now(),n:n,p:p});db.catalog.sort(function(a,b){return a.n.localeCompare(b.n)});save();$("cn").value="";$("cp").value="";$("cm").textContent="Added to your list.";drawCat();bump()};
+$("cat").onchange=function(e){var row=e.target.closest(".cat");if(!row)return;var it=db.catalog.find(function(x){return x.id===+row.dataset.id});var n=row.querySelector(".cn").value.trim(),p=parseFloat(row.querySelector(".cp").value);if(!n||!(p>=0)){$("cm").textContent="The name and price can’t be empty.";drawCat();return}it.n=n;it.p=p;db.pricesOn=today();save();fillList();$("upd").textContent="Prices last changed on "+new Date(db.pricesOn).toLocaleDateString("en-IN")+".";$("cm").textContent="Saved.";bump()};
+$("cat").onclick=function(e){var c=e.target.dataset.c;if(!c)return;var row=e.target.closest(".cat"),id=+row.dataset.id,it=db.catalog.find(function(x){return x.id===id});if(c==="rm"){if(!twice(e.target,"Tap again to remove"))return;db.catalog=db.catalog.filter(function(x){return x.id!==id});save();drawCat()}else if(c==="use"){$("in").value=String(it.id);$("iq").focus()}bump()};
+
+var MKDATE="8 December 2026";
+var MARKET=[["Rice 1 kg",61.72],["Broken rice 1 kg",34.95],["Wheat 1 kg",32.64],["Atta 1 kg",38.14],["Maida 1 kg",43.35],["Suji 1 kg",48.2],["Besan 1 kg",100.42],["Gram dal 1 kg",96.71],["Tur dal 1 kg",123.65],["Urad dal 1 kg",127.34],["Moong dal 1 kg",115.84],["Masoor dal 1 kg",91.08],["Groundnut oil 1 L",212.94],["Mustard oil 1 L",224.39],["Sunflower oil 1 L",190.92],["Soya oil 1 L",170.03],["Palm oil 1 L",150.36],["Vanaspati 1 kg",170.67],["Sugar 1 kg",53.34],["Jaggery 1 kg",67.47],["Milk 1 L",51.97],["Tea (loose) 1 kg",276.32],["Iodised salt 1 kg",22.27],["Desi ghee 1 kg",717.43],["Potato 1 kg",25],["Onion 1 kg",60],["Tomato 1 kg",52],["Brinjal 1 kg",60],["Beans 1 kg",100],["Carrot 1 kg",60],["Beetroot 1 kg",60],["Capsicum 1 kg",100],["Garlic 1 kg",200],["Drumstick 1 kg",160]];
+function mkPrice(m){return Math.round(m*(1+(db.margin||0)/100))}
+function sortCat(){db.catalog.sort(function(a,b){return a.n.localeCompare(b.n)})}
+function updText(){return (db.mkOn?"Market column: Karnataka retail rates where found, otherwise all-India averages, "+db.mkOn+". ":"")+(db.pricesOn?"Your prices last changed on "+new Date(db.pricesOn).toLocaleDateString("en-IN")+".":"")}
+function loadMarket(){var a=0,u=0;MARKET.forEach(function(m,i){var c=db.catalog.find(function(x){return x.n.toLowerCase()===m[0].toLowerCase()});if(c){c.mk=m[1];c.p=mkPrice(m[1]);u++}else{db.catalog.push({id:Date.now()+i,n:m[0],mk:m[1],p:mkPrice(m[1])});a++}});sortCat();db.pricesOn=today();db.mkOn=MKDATE;return [a,u]}
+addStarter=function(){var r=loadMarket();return r[0]+r[1]};
+$("seed").onclick=function(){var r=loadMarket();save();drawCat();$("cm").textContent="Market prices of "+MKDATE+" loaded: "+r[0]+" items added, "+r[1]+" updated. Items not on that list were left as they are.";bump()};
+$("applyMg").onclick=function(){var m=parseFloat($("mg").value);if(isNaN(m)||m<-50||m>200){$("cm").textContent="Enter a margin such as 5 or 0.";return}db.margin=m;var n=0;db.catalog.forEach(function(c){if(typeof c.mk==="number"){c.p=mkPrice(c.mk);n++}});db.pricesOn=today();save();drawCat();$("cm").textContent=n+" prices set to market plus "+m+"%.";bump()};
+$("pup").onclick=function(){var v=parseFloat($("pct").value);if(!v||v<=-90||v>200){$("cm").textContent="Enter a percentage such as 5 to raise prices or -3 to lower them.";return}db.catalog.forEach(function(c){c.p=Math.max(0,Math.round(c.p*(1+v/100)));if(typeof c.mk==="number")c.mk=Math.round(c.mk*(1+v/100)*100)/100});db.pricesOn=today();save();$("pct").value="";drawCat();$("cm").textContent="Market and your prices changed by "+v+"%. Orders already saved keep their old price.";bump()};
+drawCat=function(){fillList();if(document.activeElement!==$("mg"))$("mg").value=db.margin||0;$("upd").textContent=updText();$("cat").innerHTML=db.catalog.length?'<div class="cat"><small>Item</small><small>Market ₹</small><small>Your price ₹</small><span></span><span></span></div>'+db.catalog.map(function(i){return '<div class="cat" data-id="'+i.id+'"><input class="cn" value="'+esc(i.n)+'" aria-label="Item name"><input class="ck" type="number" min="0" step="any" value="'+(typeof i.mk==="number"?i.mk:"")+'" placeholder="–" aria-label="Market price in rupees"><input class="cp" type="number" min="0" step="any" value="'+i.p+'" aria-label="Your price in rupees"><button data-c="use">Use in order</button><button class="d" data-c="rm">Remove</button></div>'}).join(""):'<div class="empty">No items yet. Tap Load market prices or add your own items above.</div>'};
+$("cat").onchange=function(e){var row=e.target.closest(".cat");if(!row||!row.dataset.id)return;var it=db.catalog.find(function(x){return x.id===+row.dataset.id});var n=row.querySelector(".cn").value.trim(),p=parseFloat(row.querySelector(".cp").value),k=parseFloat(row.querySelector(".ck").value);if(!n||!(p>=0)){$("cm").textContent="The name and price can’t be empty.";drawCat();return}it.n=n;it.p=p;if(k>=0)it.mk=k;else delete it.mk;db.pricesOn=today();save();fillList();$("upd").textContent=updText();$("cm").textContent="Saved.";bump()};
+
+function digits(p){var d=(p||"").replace(/\D/g,"");if(d.length===10)d="91"+d;return d}
+function dtext(b){return "Delivery order\nCustomer: "+b.name+"\nPhone: "+(b.phone||"not given")+"\nAddress: "+(b.addr||"not given")+(b.addr?"\nMap: https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(b.addr):"")+"\nItems: "+b.items.map(function(i){return i.n+" × "+i.q}).join(", ")+"\n"+(owed(b)>0?"Collect from customer: "+money(owed(b)):"Already paid. Do not collect money.")+(b.date?"\nNeeded on: "+b.date:"")}
+function dlink(t){return "https://wa.me/"+digits(db.dphone)+"?text="+encodeURIComponent(t)}
+$("dsave").onclick=function(){var p=$("dp").value.trim();if(p&&digits(p).length<12){$("dm").textContent="Enter a valid 10-digit phone number.";return}db.dman=$("dn").value.trim();db.dphone=p;save();$("dm").textContent="Saved.";render();bump()};
+$("dall").onclick=function(){var L=db.orders.filter(function(b){return b.type==="Delivery"&&!b.closed&&b.status!=="Delivered"});if(!L.length){$("dm").textContent="No pending deliveries.";return}$("dm").textContent="";var t="Deliveries to make"+(db.dman?" for "+db.dman:"")+"\n\n"+L.map(function(b,i){return (i+1)+") "+dtext(b).replace("Delivery order\n","")}).join("\n\n");window.open(dlink(t),"_blank","noopener")};
+function dataBlob(u){var p=u.split(","),m=(p[0].match(/:(.*?);/)||[0,"image/png"])[1],bin=atob(p[1]),a=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:m})}
+function shareQR(b,box){
+  var amt=owed(b);
+  if(!db.upi&&!db.qrimg){box.classList.remove("hide");box.textContent="Add your UPI ID or upload your QR in Payment QR first.";return}
+  var txt="Hello "+b.name+", please pay "+money(amt)+" for your order"+(db.upi?" to UPI ID "+db.upi+(db.payee?" ("+db.payee+")":""):"")+". Scan the QR to pay. Thank you!";
+  var url=db.qrimg;
+  if(db.upi){var t=document.createElement("div");try{new QRCode(t,{text:upiLink(amt,"Order "+b.name),width:300,height:300});var cv=t.querySelector("canvas"),im=t.querySelector("img");url=cv?cv.toDataURL("image/png"):(im?im.src:"")}catch(e){url=""}}
+  try{var f=new File([dataBlob(url)],"payment-qr.png",{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],text:txt}).catch(function(){});return}}catch(e){}
+  showQR(box,b);
+  var d=digits(b.phone);
+  var p=document.createElement("p");p.textContent="This browser can't attach the image. Take a screenshot of the QR above and send it with the message that just opened.";box.appendChild(p);
+  window.open("https://wa.me/"+d+"?text="+encodeURIComponent(txt),"_blank","noopener");
+}
+load();showLock();
+</script>
+</body>
+</html>
